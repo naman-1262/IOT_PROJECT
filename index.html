@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Parking System — LOT_A</title>
+    <meta name="description" content="Advanced real-time parking management dashboard with smart monitoring capabilities" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated gradient background */
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #0a0a0a 0%, #104010 100%);
+            background-size: 100% 200%;
+            animation: gradientShift 15s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 0% 100%; }
+        }
+
+        /* Particle canvas */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Scroll progress bar */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00ff88, #10b981);
+            z-index: 100;
+            transform-origin: left;
+            box-shadow: 0 0 20px #00ff88;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header styles */
+        header {
+            background: rgba(16, 64, 16, 0.3);
+            backdrop-filter: blur(20px);
+            padding: 32px 40px;
+            border-radius: 20px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 60px rgba(0, 255, 136, 0.1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(-30px);
+            animation: fadeInDown 0.8s ease forwards;
+        }
+
+        @keyframes fadeInDown {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff88, transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #00ff88 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 40px rgba(0, 255, 136, 0.5);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #9ca3af;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        button {
+            padding: 14px 32px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(16, 64, 16, 0.2));
+            color: #00ff88;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 255, 136, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            border-color: #00ff88;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.25), rgba(16, 64, 16, 0.3));
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+        }
+
+        button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .status {
+            padding: 12px 24px;
+            border-radius: 24px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+            font-weight: 700;
+            font-size: 13px;
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(0, 255, 136, 0.6);
+            }
+        }
+
+        /* Grid layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: rgba(16, 64, 16, 0.25);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 32px;
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff88, transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 60px rgba(0, 255, 136, 0.2);
+            border-color: rgba(0, 255, 136, 0.4);
+        }
+
+        .card h2 {
+            font-size: 22px;
+            color: #00ff88;
+            margin-bottom: 28px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h2::before {
+            content: '';
+            width: 4px;
+            height: 32px;
+            background: linear-gradient(180deg, #00ff88, #10b981);
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+        }
+
+        /* Slot rows */
+        .slot-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-radius: 14px;
+            background: rgba(10, 10, 10, 0.4);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slot-row:hover {
+            background: rgba(16, 64, 16, 0.3);
+            transform: translateX(8px);
+            border-color: rgba(0, 255, 136, 0.4);
+            box-shadow: -4px 0 0 rgba(0, 255, 136, 0.6);
+        }
+
+        .slot-info strong {
+            font-size: 20px;
+            color: #e0e0e0;
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .slot-info .small {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        .slot-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .badge {
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-weight: 800;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid;
+        }
+
+        .badge.occupied {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.1));
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.4);
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 25px rgba(239, 68, 68, 0.7);
+            }
+        }
+
+        .badge.free {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(16, 185, 129, 0.1));
+            color: #00ff88;
+            border-color: rgba(0, 255, 136, 0.4);
+        }
+
+        .history-btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            background: rgba(0, 255, 136, 0.1);
+            color: #00ff88;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .history-btn:hover {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        /* Events and history */
+        .events-list,
+        .history-list {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .events-list::-webkit-scrollbar,
+        .history-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .events-list::-webkit-scrollbar-track,
+        .history-list::-webkit-scrollbar-track {
+            background: rgba(16, 64, 16, 0.3);
+            border-radius: 10px;
+        }
+
+        .events-list::-webkit-scrollbar-thumb,
+        .history-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00ff88, #10b981);
+            border-radius: 10px;
+        }
+
+        .event-item {
+            padding: 16px;
+            background: rgba(10, 10, 10, 0.4);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(75, 85, 99, 0.3);
+            transition: all 0.3s ease;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .event-item:hover {
+            background: rgba(16, 64, 16, 0.3);
+            transform: translateX(6px);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        .event-item .time {
+            color: #00ff88;
+            font-weight: 700;
+        }
+
+        .session {
+            padding: 20px;
+            border-radius: 14px;
+            background: rgba(10, 10, 10, 0.4);
+            margin-bottom: 16px;
+            border-left: 4px solid #00ff88;
+            border: 1px solid rgba(75, 85, 99, 0.3);
+            transition: all 0.4s ease;
+        }
+
+        .session:hover {
+            transform: translateX(8px);
+            background: rgba(16, 64, 16, 0.3);
+            box-shadow: -4px 0 0 rgba(0, 255, 136, 0.7), 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .session strong {
+            color: #00ff88;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .session-arrow {
+            color: #9ca3af;
+            margin: 0 8px;
+        }
+
+        .session-notes {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        .wide-card {
+            grid-column: 1 / -1;
+        }
+
+        .history-header {
+            color: #00ff88;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid rgba(0, 255, 136, 0.3);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        footer {
+            background: rgba(16, 64, 16, 0.3);
+            backdrop-filter: blur(20px);
+            padding: 28px 40px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #9ca3af;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            margin-top: 32px;
+        }
+
+        footer strong {
+            color: #00ff88;
+            font-weight: 800;
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+            font-style: italic;
+            font-size: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-bg"></div>
+    <canvas id="particleCanvas"></canvas>
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>🅿️ SMART PARKING SYSTEM</h1>
+                </div>
+                <div class="controls">
+                    <button id="refreshBtn"><span>🔄 REFRESH</span></button>
+                    <div class="status" id="statusText">● CONNECTING</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <h2>◉ Current Slots</h2>
+                <div id="slotsContainer"></div>
+            </div>
+
+            <div class="card">
+                <h2>◉ Recent Events</h2>
+                <div id="eventsContainer" class="events-list"></div>
+            </div>
+
+            <div class="card wide-card">
+                <h2>◉ Slot History</h2>
+                <p class="small" style="margin-bottom: 24px; color: #9ca3af;">
+                    Click "Show History" on any slot to view complete arrival and departure sessions
+                </p>
+                <div id="historyContainer" class="history-list"></div>
+            </div>
+        </div>
+
+        <footer>
+            CONNECTED TO <strong>smartparking-fe2c5-default-rtdb</strong> | Real-time Firebase Database
+        </footer>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB8jyZXrMG3jR5G4qC1QTdXzWjaIKRLz3s",
+            authDomain: "smartparking-fe2c5.firebaseapp.com",
+            databaseURL: "https://smartparking-fe2c5-default-rtdb.firebaseio.com",
+            projectId: "smartparking-fe2c5",
+            storageBucket: "smartparking-fe2c5.firebasestorage.app",
+            messagingSenderId: "568921071188",
+            appId: "1:568921071188:web:20ee8d25ab3ea6d53ed7c1",
+            measurementId: "G-PWT1C0MVBT"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        const DB_ROOT = "/parking/LOT_A";
+        const SLOTS_PATH = DB_ROOT + "/slots";
+        const HISTORY_PATH = DB_ROOT + "/history";
+        const EVENTS_PATH = DB_ROOT + "/events";
+
+        // Particle Animation
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 50;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 255, 136, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.fillStyle = 'rgba(10, 10, 10, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+
+                particles.forEach(other => {
+                    const dx = particle.x - other.x;
+                    const dy = particle.y - other.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 150) {
+                        ctx.beginPath();
+                        ctx.moveTo(particle.x, particle.y);
+                        ctx.lineTo(other.x, other.y);
+                        ctx.strokeStyle = `rgba(0, 255, 136, ${0.15 * (1 - distance / 150)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Scroll Progress Bar
+        window.addEventListener('scroll', () => {
+            const scrollProgress = document.getElementById('scrollProgress');
+            const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrolled = (window.scrollY / scrollHeight) * 100;
+            scrollProgress.style.width = scrolled + '%';
+        });
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Utility Functions
+        function tsToStr(ts) {
+            if (!ts || ts <= 0) return "—";
+            const n = Number(ts);
+            if (isNaN(n)) return String(ts);
+            return new Date(n < 1e12 ? n * 1000 : n).toLocaleString();
+        }
+
+        // Render Slots
+        function renderSlots(snapshot) {
+            const slots = snapshot.val() || {};
+            const container = document.getElementById('slotsContainer');
+            container.innerHTML = "";
+            
+            const keys = Object.keys(slots).sort();
+            
+            if (keys.length === 0) {
+                container.innerHTML = "<div class='no-data'>NO SLOT DATA AVAILABLE</div>";
+                return;
+            }
+
+            keys.forEach(slotID => {
+                const slot = slots[slotID] || {};
+                const lastChanged = slot.lastChanged_ts || slot.lastChanged || slot.ts || null;
+                const isOccupied = slot.status && slot.status.toLowerCase().includes('occup');
+
+                const row = document.createElement('div');
+                row.className = 'slot-row';
+
+                row.innerHTML = `
+                    <div class="slot-info">
+                        <strong>${slotID}</strong>
+                        <div class="small">Last Updated: ${tsToStr(lastChanged)}</div>
+                    </div>
+                    <div class="slot-controls">
+                        <span class="badge ${isOccupied ? 'occupied' : 'free'}">
+                            ${slot.status || 'UNKNOWN'}
+                        </span>
+                        <button class="history-btn" onclick="loadHistoryForSlot('${slotID}')">
+                            SHOW HISTORY
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(row);
+            });
+        }
+
+        // Load Slots
+        db.ref(SLOTS_PATH).on('value', snap => {
+            document.getElementById('statusText').innerText = "● CONNECTED";
+            renderSlots(snap);
+        }, err => {
+            document.getElementById('statusText').innerText = "● ERROR";
+            console.error(err);
+        });
+
+        // Load Events
+        db.ref(EVENTS_PATH).limitToLast(30).on('value', snap => {
+            const data = snap.val() || {};
+            const container = document.getElementById('eventsContainer');
+            container.innerHTML = "";
+            
+            const keys = Object.keys(data).sort().reverse();
+            
+            if (keys.length === 0) {
+                container.innerHTML = "<div class='no-data'>NO RECENT EVENTS</div>";
+                return;
+            }
+
+            keys.forEach(k => {
+                const event = data[k] || {};
+                const timeStr = tsToStr(event.ts || event.timestamp || event.time);
+                const type = event.type || event.event || event.status || 'EVENT';
+
+                const div = document.createElement('div');
+                div.className = 'event-item';
+                div.innerHTML = `<span class="time">${timeStr}</span> — ${type}`;
+                container.appendChild(div);
+            });
+        }, err => {
+            console.error('Events listener error', err);
+        });
+
+        // Load History for Slot
+        function loadHistoryForSlot(slotID) {
+            const container = document.getElementById('historyContainer');
+            container.innerHTML = "<div class='no-data'>LOADING HISTORY FOR " + slotID + "...</div>";
+
+            db.ref(HISTORY_PATH + "/" + slotID).once('value').then(snap => {
+                container.innerHTML = "";
+                const data = snap.val() || {};
+                const arr = Object.keys(data).map(k => ({ id: k, ...(data[k] || {}) }));
+                arr.sort((a, b) => (Number(a.ts || a.timestamp || 0) - Number(b.ts || b.timestamp || 0)));
+
+                const sessions = [];
+                let current = null;
+
+                arr.forEach(item => {
+                    const evRaw = item.event || item.type || item.status || "";
+                    const ev = String(evRaw).toLowerCase();
+                    const ts = item.ts || item.timestamp || item.time || 0;
+
+                    if (ev.includes('occup') || ev.includes('arriv') || ev.includes('entry')) {
+                        if (current === null) {
+                            current = { arrived_ts: ts, left_ts: null, notes: [] };
+                        } else {
+                            sessions.push(current);
+                            current = { arrived_ts: ts, left_ts: null, notes: [] };
+                        }
+                    } else if (ev.includes('free') || ev.includes('vacat') || ev.includes('leave') || ev.includes('exit')) {
+                        if (current === null) {
+                            sessions.push({ arrived_ts: null, left_ts: ts, notes: [] });
+                        } else {
+                            current.left_ts = ts;
+                            sessions.push(current);
+                            current = null;
+                        }
+                    } else {
+                        if (current) current.notes.push(evRaw);
+                        else sessions.push({ arrived_ts: null, left_ts: ts, notes: [evRaw] });
+                    }
+                });
+
+                if (current !== null) {
+                    sessions.push(current);
+                }
+
+                const header = document.createElement('div');
+                header.className = 'history-header';
+                header.textContent = `${slotID} — ${sessions.length} SESSION${sessions.length !== 1 ? 'S' : ''}`;
+                container.appendChild(header);
+
+                sessions.reverse().forEach(session => {
+                    const arrived = session.arrived_ts ? tsToStr(session.arrived_ts) : "UNKNOWN ARRIVAL";
+                    const left = session.left_ts ? tsToStr(session.left_ts) : "STILL PARKED";
+
+                    const div = document.createElement('div');
+                    div.className = 'session';
+                    
+                    let html = `<div><strong>▶ ${arrived}</strong><span class="session-arrow">→</span><span style="color: #9ca3af;">${left}</span></div>`;
+                    
+                    if (session.notes && session.notes.length) {
+                        html += `<div class="session-notes">▸ ${session.notes.join(' | ')}</div>`;
+                    }
+                    
+                    div.innerHTML = html;
+                    container.appendChild(div);
+                });
+
+            }).catch(err => {
+                container.innerHTML = "<div class='no-data'>ERROR LOADING HISTORY</div>";
+                console.error(err);
+            });
+        }
+
+        // Refresh Button
+        document.getElementById('refreshBtn').onclick = () => {
+            const statusText = document.getElementById('statusText');
+            statusText.innerText = "● REFRESHING...";
+            
+            db.ref(SLOTS_PATH).once('value').then(snap => {
+                renderSlots(snap);
+                statusText.innerText = "● REFRESHED";
+                setTimeout(() => statusText.innerText = "● CONNECTED", 1200);
+            }).catch(err => {
+                statusText.innerText = "● ERROR";
+                console.error(err);
+            });
+        };
+
+        // Make function globally accessible
+        window.loadHistoryForSlot = loadHistoryForSlot;
+    </script>
+</body>
+</html>
