@@ -6,6 +6,7 @@
     <title>Smart Parking System — LOT_A</title>
     <meta name="description" content="Advanced real-time parking management dashboard with smart monitoring capabilities" />
     <style>
+        /* BASE STYLES */
         * {
             margin: 0;
             padding: 0;
@@ -13,7 +14,7 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: #0a0a0a;
             color: #e0e0e0;
             min-height: 100vh;
@@ -21,25 +22,27 @@
             position: relative;
         }
 
-        /* Animated gradient background */
+        /* 1. Animated Gradient Background (Descent Gradient) */
         .gradient-bg {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(180deg, #0a0a0a 0%, #104010 100%);
-            background-size: 100% 200%;
-            animation: gradientShift 15s ease-in-out infinite;
+            /* Modified gradient to use more colors and a diagonal angle for depth */
+            background: linear-gradient(135deg, #0a0a0a 0%, #104010 50%, #0a0a0a 100%);
+            background-size: 300% 300%;
+            animation: gradientShift 20s ease-in-out infinite; /* Slower animation */
             z-index: 0;
         }
 
         @keyframes gradientShift {
-            0%, 100% { background-position: 0% 0%; }
-            50% { background-position: 0% 100%; }
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
         }
 
-        /* Particle canvas */
+        /* 2. Particle canvas (Ambient Animation) */
         #particleCanvas {
             position: fixed;
             top: 0;
@@ -48,19 +51,20 @@
             height: 100%;
             z-index: 1;
             pointer-events: none;
-            opacity: 0.6;
+            opacity: 0.4; /* Slightly dimmer */
+            filter: blur(0.5px); /* Add a subtle blur */
         }
 
-        /* Scroll progress bar */
+        /* 3. Scroll progress bar (High-Value Accent) */
         .scroll-progress {
             position: fixed;
             top: 0;
             left: 0;
             height: 3px;
-            background: linear-gradient(90deg, #00ff88, #10b981);
+            background: linear-gradient(90deg, #00ff88, #33FF99, #10b981);
             z-index: 100;
             transform-origin: left;
-            box-shadow: 0 0 20px #00ff88;
+            box-shadow: 0 0 25px #00ff88;
         }
 
         .container {
@@ -84,7 +88,7 @@
             overflow: hidden;
             opacity: 0;
             transform: translateY(-30px);
-            animation: fadeInDown 0.8s ease forwards;
+            animation: fadeInDown 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; /* Smoother curve */
         }
 
         @keyframes fadeInDown {
@@ -94,6 +98,7 @@
             }
         }
 
+        /* Scanner line effect on header */
         header::before {
             content: '';
             position: absolute;
@@ -120,20 +125,13 @@
 
         h1 {
             font-size: 36px;
-            background: linear-gradient(135deg, #00ff88 0%, #10b981 100%);
+            background: linear-gradient(135deg, #00ff88 0%, #33FF99 50%, #10b981 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            text-shadow: 0 0 40px rgba(0, 255, 136, 0.5);
-        }
-
-        .subtitle {
-            font-size: 14px;
-            color: #9ca3af;
-            margin-top: 8px;
-            font-weight: 500;
+            font-weight: 900;
+            letter-spacing: -1px;
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.8); /* Stronger glow */
         }
 
         .controls {
@@ -142,6 +140,7 @@
             align-items: center;
         }
 
+        /* Generic Button Styles (Micro-Interaction) */
         button {
             padding: 14px 32px;
             border-radius: 12px;
@@ -158,34 +157,43 @@
             overflow: hidden;
         }
 
-        button::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(0, 255, 136, 0.2);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-
-        button:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-
         button:hover {
-            border-color: #00ff88;
-            background: linear-gradient(135deg, rgba(0, 255, 136, 0.25), rgba(16, 64, 16, 0.3));
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+            border-color: #33FF99;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.3), rgba(16, 64, 16, 0.5));
+            transform: translateY(-5px); /* Stronger lift on hover */
+            box-shadow: 0 15px 40px rgba(0, 255, 136, 0.5); /* Stronger shadow glow */
         }
 
-        button span {
-            position: relative;
-            z-index: 1;
+        /* Gate Control Buttons */
+        .gate-btn {
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .gate-btn.entry {
+            border-color: rgba(39, 174, 96, 0.5);
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.2), rgba(16, 64, 16, 0.3));
+            color: #2ecc71;
+        }
+        .gate-btn.entry:hover {
+            background: rgba(39, 174, 96, 0.4);
+            box-shadow: 0 0 25px rgba(39, 174, 96, 0.6);
+        }
+
+        .gate-btn.exit {
+            border-color: rgba(192, 57, 43, 0.5);
+            background: linear-gradient(135deg, rgba(192, 57, 43, 0.2), rgba(64, 16, 16, 0.3));
+            color: #e74c3c;
+        }
+        .gate-btn.exit:hover {
+            background: rgba(192, 57, 43, 0.4);
+            box-shadow: 0 0 25px rgba(192, 57, 43, 0.6);
         }
 
         .status {
@@ -200,22 +208,19 @@
         }
 
         @keyframes statusPulse {
-            0%, 100% {
-                box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
-            }
-            50% {
-                box-shadow: 0 0 40px rgba(0, 255, 136, 0.6);
-            }
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 255, 136, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(0, 255, 136, 0.8); }
         }
 
         /* Grid layout */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
             gap: 28px;
             margin-bottom: 28px;
         }
 
+        /* Card styles (On-Scroll Reveal Animation) */
         .card {
             background: rgba(16, 64, 16, 0.25);
             backdrop-filter: blur(20px);
@@ -230,36 +235,18 @@
             transform: translateY(30px);
         }
 
-        .card.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #00ff88, transparent);
-            opacity: 0;
-            transition: opacity 0.4s;
-        }
-
-        .card:hover::before {
-            opacity: 1;
-        }
+        /* Class added by JavaScript on scroll */
+        .card.visible { opacity: 1; transform: translateY(0); }
 
         .card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 60px rgba(0, 255, 136, 0.2);
-            border-color: rgba(0, 255, 136, 0.4);
+            transform: translateY(-10px); /* Stronger lift */
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 255, 136, 0.3);
+            border-color: rgba(0, 255, 136, 0.6);
         }
 
         .card h2 {
             font-size: 22px;
-            color: #00ff88;
+            color: #33FF99;
             margin-bottom: 28px;
             font-weight: 800;
             text-transform: uppercase;
@@ -267,6 +254,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
         }
 
         .card h2::before {
@@ -293,9 +281,9 @@
 
         .slot-row:hover {
             background: rgba(16, 64, 16, 0.3);
-            transform: translateX(8px);
-            border-color: rgba(0, 255, 136, 0.4);
-            box-shadow: -4px 0 0 rgba(0, 255, 136, 0.6);
+            transform: translateX(10px); /* Stronger slide effect */
+            border-color: rgba(0, 255, 136, 0.6);
+            box-shadow: -6px 0 0 rgba(0, 255, 136, 0.8);
         }
 
         .slot-info strong {
@@ -311,12 +299,6 @@
             color: #9ca3af;
         }
 
-        .slot-controls {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
         .badge {
             padding: 10px 20px;
             border-radius: 24px;
@@ -325,6 +307,8 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             border: 1px solid;
+            min-width: 100px;
+            text-align: center;
         }
 
         .badge.occupied {
@@ -335,12 +319,8 @@
         }
 
         @keyframes badgePulse {
-            0%, 100% {
-                box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
-            }
-            50% {
-                box-shadow: 0 0 25px rgba(239, 68, 68, 0.7);
-            }
+            0%, 100% { box-shadow: 0 0 5px rgba(239, 68, 68, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.8); }
         }
 
         .badge.free {
@@ -348,122 +328,19 @@
             color: #00ff88;
             border-color: rgba(0, 255, 136, 0.4);
         }
-
+        
+        .slot-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
         .history-btn {
-            padding: 10px 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 255, 136, 0.3);
-            background: rgba(0, 255, 136, 0.1);
-            color: #00ff88;
-            cursor: pointer;
-            font-weight: 700;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: all 0.3s ease;
+            padding: 8px 15px;
+            font-size: 12px;
+            text-transform: capitalize;
         }
 
-        .history-btn:hover {
-            background: rgba(0, 255, 136, 0.2);
-            border-color: #00ff88;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
-        }
-
-        /* Events and history */
-        .events-list,
-        .history-list {
-            max-height: 500px;
-            overflow-y: auto;
-            padding-right: 10px;
-        }
-
-        .events-list::-webkit-scrollbar,
-        .history-list::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .events-list::-webkit-scrollbar-track,
-        .history-list::-webkit-scrollbar-track {
-            background: rgba(16, 64, 16, 0.3);
-            border-radius: 10px;
-        }
-
-        .events-list::-webkit-scrollbar-thumb,
-        .history-list::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #00ff88, #10b981);
-            border-radius: 10px;
-        }
-
-        .event-item {
-            padding: 16px;
-            background: rgba(10, 10, 10, 0.4);
-            border-radius: 12px;
-            margin-bottom: 12px;
-            border: 1px solid rgba(75, 85, 99, 0.3);
-            transition: all 0.3s ease;
-            font-size: 14px;
-            color: #9ca3af;
-        }
-
-        .event-item:hover {
-            background: rgba(16, 64, 16, 0.3);
-            transform: translateX(6px);
-            border-color: rgba(0, 255, 136, 0.3);
-        }
-
-        .event-item .time {
-            color: #00ff88;
-            font-weight: 700;
-        }
-
-        .session {
-            padding: 20px;
-            border-radius: 14px;
-            background: rgba(10, 10, 10, 0.4);
-            margin-bottom: 16px;
-            border-left: 4px solid #00ff88;
-            border: 1px solid rgba(75, 85, 99, 0.3);
-            transition: all 0.4s ease;
-        }
-
-        .session:hover {
-            transform: translateX(8px);
-            background: rgba(16, 64, 16, 0.3);
-            box-shadow: -4px 0 0 rgba(0, 255, 136, 0.7), 0 4px 20px rgba(0, 0, 0, 0.5);
-        }
-
-        .session strong {
-            color: #00ff88;
-            font-size: 16px;
-            font-weight: 800;
-        }
-
-        .session-arrow {
-            color: #9ca3af;
-            margin: 0 8px;
-        }
-
-        .session-notes {
-            margin-top: 12px;
-            font-size: 13px;
-            color: #9ca3af;
-        }
-
-        .wide-card {
-            grid-column: 1 / -1;
-        }
-
-        .history-header {
-            color: #00ff88;
-            font-size: 20px;
-            margin-bottom: 20px;
-            padding-bottom: 16px;
-            border-bottom: 2px solid rgba(0, 255, 136, 0.3);
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-        }
+        .wide-card { grid-column: 1 / -1; }
 
         footer {
             background: rgba(16, 64, 16, 0.3);
@@ -476,34 +353,45 @@
             border: 1px solid rgba(0, 255, 136, 0.2);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             margin-top: 32px;
+            margin-bottom: 20px;
         }
 
-        footer strong {
-            color: #00ff88;
-            font-weight: 800;
-            text-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+        .history-list, .events-list { max-height: 400px; overflow-y: auto; }
+        .history-list::-webkit-scrollbar, .events-list::-webkit-scrollbar { width: 8px; }
+        .history-list::-webkit-scrollbar-thumb, .events-list::-webkit-scrollbar-thumb { background: #00ff88; border-radius: 4px; }
+        .history-list::-webkit-scrollbar-track, .events-list::-webkit-scrollbar-track { background: #104010; }
+
+        .history-header {
+            color: #00ff88; font-size: 18px; margin-bottom: 15px; 
+            border-bottom: 1px solid rgba(0,255,136,0.2); padding-bottom: 10px;
+        }
+        .session {
+            padding: 15px; margin-bottom: 10px; 
+            background: rgba(0,0,0,0.4); border-left: 5px solid #00ff88;
+            font-size: 14px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        .session:hover {
+            background: rgba(0,0,0,0.6);
         }
 
         .no-data {
             text-align: center;
-            padding: 60px 20px;
-            color: #6b7280;
+            padding: 30px;
+            color: #9ca3af;
             font-style: italic;
-            font-size: 15px;
+        }
+        
+        .event-item strong {
+            color: #33FF99;
+            font-weight: 700;
         }
 
         @media (max-width: 768px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-            
-            h1 {
-                font-size: 28px;
-            }
-            
-            .header-content {
-                flex-direction: column;
-            }
+            .grid { grid-template-columns: 1fr; }
+            h1 { font-size: 28px; }
+            .header-content { flex-direction: column; }
         }
     </style>
 </head>
@@ -516,7 +404,7 @@
         <header>
             <div class="header-content">
                 <div>
-                    <h1>🅿️ SMART PARKING SYSTEM</h1>
+                    <h1>🅿 SMART PARKING SYSTEM</h1>
                 </div>
                 <div class="controls">
                     <button id="refreshBtn"><span>🔄 REFRESH</span></button>
@@ -527,19 +415,32 @@
 
         <div class="grid">
             <div class="card">
-                <h2>◉ Current Slots</h2>
+                <h2>◉ Remote Gates</h2>
+                <p class="small" style="margin-bottom: 20px; color: #9ca3af;">
+                    Control physical entry and exit gates remotely.
+                </p>
+                <button class="gate-btn entry" onclick="triggerGate('ENTRY')">
+                    🚪 OPEN ENTRY GATE
+                </button>
+                <button class="gate-btn exit" onclick="triggerGate('EXIT')">
+                    🚪 OPEN EXIT GATE
+                </button>
+            </div>
+
+            <div class="card" id="slotsCard">
+                <h2>◉ Current Slots (LOT_A)</h2>
                 <div id="slotsContainer"></div>
             </div>
 
-            <div class="card">
+            <div class="card" id="eventsCard">
                 <h2>◉ Recent Events</h2>
                 <div id="eventsContainer" class="events-list"></div>
             </div>
 
-            <div class="card wide-card">
+            <div class="card wide-card" id="historyCard">
                 <h2>◉ Slot History</h2>
                 <p class="small" style="margin-bottom: 24px; color: #9ca3af;">
-                    Click "Show History" on any slot to view complete arrival and departure sessions
+                    Click "History" on any slot above to view its recent sessions here.
                 </p>
                 <div id="historyContainer" class="history-list"></div>
             </div>
@@ -554,7 +455,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
     <script>
-        // Firebase Configuration
+        // --- CONFIGURATION ---
         const firebaseConfig = {
             apiKey: "AIzaSyB8jyZXrMG3jR5G4qC1QTdXzWjaIKRLz3s",
             authDomain: "smartparking-fe2c5.firebaseapp.com",
@@ -573,280 +474,205 @@
         const SLOTS_PATH = DB_ROOT + "/slots";
         const HISTORY_PATH = DB_ROOT + "/history";
         const EVENTS_PATH = DB_ROOT + "/events";
+        const CMD_PATH = DB_ROOT + "/cmd"; // Path for gate commands
 
-        // Particle Animation
-        const canvas = document.getElementById('particleCanvas');
-        const ctx = canvas.getContext('2d');
-        
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        // --- GATE CONTROL FUNCTION ---
+        function triggerGate(type) {
+            const btn = event.target.closest('button'); // Use closest to handle span children
+            const originalText = btn.innerText;
+            
+            // Logic: 1 = Entry Open, 2 = Exit Open
+            const val = (type === 'ENTRY') ? 1 : 2;
 
-        const particles = [];
-        const particleCount = 50;
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.5;
-                this.vy = (Math.random() - 0.5) * 0.5;
-                this.size = Math.random() * 2 + 1;
-                this.opacity = Math.random() * 0.5 + 0.2;
-            }
-
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-
-                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-            }
-
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(0, 255, 136, ${this.opacity})`;
-                ctx.fill();
-            }
-        }
-
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-
-        function animateParticles() {
-            ctx.fillStyle = 'rgba(10, 10, 10, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            particles.forEach(particle => {
-                particle.update();
-                particle.draw();
-
-                particles.forEach(other => {
-                    const dx = particle.x - other.x;
-                    const dy = particle.y - other.y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < 150) {
-                        ctx.beginPath();
-                        ctx.moveTo(particle.x, particle.y);
-                        ctx.lineTo(other.x, other.y);
-                        ctx.strokeStyle = `rgba(0, 255, 136, ${0.15 * (1 - distance / 150)})`;
-                        ctx.lineWidth = 0.5;
-                        ctx.stroke();
-                    }
-                });
+            btn.innerText = "⏳ SENDING...";
+            
+            db.ref(CMD_PATH).set(val).then(() => {
+                btn.innerText = "✅ COMMAND SENT";
+                setTimeout(() => btn.innerText = originalText, 2000);
+            }).catch(err => {
+                console.error(err);
+                btn.innerText = "❌ ERROR";
+                setTimeout(() => btn.innerText = originalText, 2000);
             });
-
-            requestAnimationFrame(animateParticles);
         }
 
-        animateParticles();
-
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
-
-        // Scroll Progress Bar
-        window.addEventListener('scroll', () => {
-            const scrollProgress = document.getElementById('scrollProgress');
-            const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const scrolled = (window.scrollY / scrollHeight) * 100;
-            scrollProgress.style.width = scrolled + '%';
-        });
-
-        // Intersection Observer for scroll animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -100px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.card').forEach(card => {
-            observer.observe(card);
-        });
-
-        // Utility Functions
+        // --- UTILITY ---
         function tsToStr(ts) {
             if (!ts || ts <= 0) return "—";
             const n = Number(ts);
             if (isNaN(n)) return String(ts);
-            return new Date(n < 1e12 ? n * 1000 : n).toLocaleString();
+            // Simple logic: if smaller than 2020 epoch in ms, assume seconds
+            const date = new Date(n < 1577836800000 ? n * 1000 : n);
+            return date.toLocaleTimeString() + ' ' + date.toLocaleDateString();
         }
 
-        // Render Slots
+        // --- RENDER SLOTS ---
         function renderSlots(snapshot) {
             const slots = snapshot.val() || {};
             const container = document.getElementById('slotsContainer');
             container.innerHTML = "";
-            
             const keys = Object.keys(slots).sort();
-            
+
             if (keys.length === 0) {
-                container.innerHTML = "<div class='no-data'>NO SLOT DATA AVAILABLE</div>";
+                container.innerHTML = "<div class='no-data'>NO SLOT DATA</div>";
                 return;
             }
 
             keys.forEach(slotID => {
                 const slot = slots[slotID] || {};
-                const lastChanged = slot.lastChanged_ts || slot.lastChanged || slot.ts || null;
-                const isOccupied = slot.status && slot.status.toLowerCase().includes('occup');
+                const lastChanged = slot.ts || slot.lastChanged || 0;
+                const isOccupied = slot.status && String(slot.status).toLowerCase().includes('occup');
 
                 const row = document.createElement('div');
                 row.className = 'slot-row';
-
                 row.innerHTML = `
                     <div class="slot-info">
                         <strong>${slotID}</strong>
-                        <div class="small">Last Updated: ${tsToStr(lastChanged)}</div>
+                        <div class="small">Updated: ${tsToStr(lastChanged)}</div>
                     </div>
                     <div class="slot-controls">
                         <span class="badge ${isOccupied ? 'occupied' : 'free'}">
-                            ${slot.status || 'UNKNOWN'}
+                            ${(slot.status || 'UNKNOWN').toUpperCase()}
                         </span>
                         <button class="history-btn" onclick="loadHistoryForSlot('${slotID}')">
-                            SHOW HISTORY
+                            HISTORY
                         </button>
                     </div>
                 `;
-
                 container.appendChild(row);
             });
         }
 
-        // Load Slots
+        // --- LISTENERS ---
         db.ref(SLOTS_PATH).on('value', snap => {
             document.getElementById('statusText').innerText = "● CONNECTED";
+            document.getElementById('statusText').style.animation = "statusPulse 2s ease-in-out infinite"; // Re-activate pulse
             renderSlots(snap);
-        }, err => {
-            document.getElementById('statusText').innerText = "● ERROR";
-            console.error(err);
-        });
+        }, err => document.getElementById('statusText').innerText = "● ERROR");
 
-        // Load Events
-        db.ref(EVENTS_PATH).limitToLast(30).on('value', snap => {
+        db.ref(EVENTS_PATH).limitToLast(10).on('value', snap => {
             const data = snap.val() || {};
             const container = document.getElementById('eventsContainer');
             container.innerHTML = "";
-            
-            const keys = Object.keys(data).sort().reverse();
-            
+            // Sort by key (which are likely timestamps) descending
+            const keys = Object.keys(data).sort((a, b) => b - a);
+
             if (keys.length === 0) {
-                container.innerHTML = "<div class='no-data'>NO RECENT EVENTS</div>";
+                container.innerHTML = "<div class='no-data'>NO EVENTS</div>";
                 return;
             }
 
             keys.forEach(k => {
-                const event = data[k] || {};
-                const timeStr = tsToStr(event.ts || event.timestamp || event.time);
-                const type = event.type || event.event || event.status || 'EVENT';
-
+                const ev = data[k] || {};
                 const div = document.createElement('div');
                 div.className = 'event-item';
-                div.innerHTML = `<span class="time">${timeStr}</span> — ${type}`;
+                // STYLES: padding:10px; border-bottom:1px solid #333; font-size:14px;
+                // FIX: Use string concatenation or template literals correctly
+                div.innerHTML = `<span style="color:#00ff88; font-weight:bold;">${tsToStr(ev.ts)}</span> — ${ev.event || ev.type || 'N/A'}`;
                 container.appendChild(div);
             });
-        }, err => {
-            console.error('Events listener error', err);
         });
 
-        // Load History for Slot
+        // --- HISTORY LOGIC ---
         function loadHistoryForSlot(slotID) {
             const container = document.getElementById('historyContainer');
-            container.innerHTML = "<div class='no-data'>LOADING HISTORY FOR " + slotID + "...</div>";
+            container.innerHTML = "<div class='no-data'>LOADING " + slotID + "...</div>";
 
-            db.ref(HISTORY_PATH + "/" + slotID).once('value').then(snap => {
+            db.ref(HISTORY_PATH + "/" + slotID).limitToLast(20).once('value').then(snap => {
                 container.innerHTML = "";
                 const data = snap.val() || {};
-                const arr = Object.keys(data).map(k => ({ id: k, ...(data[k] || {}) }));
-                arr.sort((a, b) => (Number(a.ts || a.timestamp || 0) - Number(b.ts || b.timestamp || 0)));
+                // Convert object to array, ensure 'ts' is present for sorting
+                const arr = Object.keys(data).map(k => ({...data[k], key: k})).filter(h => h.ts).sort((a,b) => b.ts - a.ts);
 
-                const sessions = [];
-                let current = null;
-
-                arr.forEach(item => {
-                    const evRaw = item.event || item.type || item.status || "";
-                    const ev = String(evRaw).toLowerCase();
-                    const ts = item.ts || item.timestamp || item.time || 0;
-
-                    if (ev.includes('occup') || ev.includes('arriv') || ev.includes('entry')) {
-                        if (current === null) {
-                            current = { arrived_ts: ts, left_ts: null, notes: [] };
-                        } else {
-                            sessions.push(current);
-                            current = { arrived_ts: ts, left_ts: null, notes: [] };
-                        }
-                    } else if (ev.includes('free') || ev.includes('vacat') || ev.includes('leave') || ev.includes('exit')) {
-                        if (current === null) {
-                            sessions.push({ arrived_ts: null, left_ts: ts, notes: [] });
-                        } else {
-                            current.left_ts = ts;
-                            sessions.push(current);
-                            current = null;
-                        }
-                    } else {
-                        if (current) current.notes.push(evRaw);
-                        else sessions.push({ arrived_ts: null, left_ts: ts, notes: [evRaw] });
-                    }
-                });
-
-                if (current !== null) {
-                    sessions.push(current);
+                if(arr.length === 0) {
+                    container.innerHTML = `<div class='no-data'>NO HISTORY FOUND FOR ${slotID}</div>`;
+                    return;
                 }
 
                 const header = document.createElement('div');
                 header.className = 'history-header';
-                header.textContent = `${slotID} — ${sessions.length} SESSION${sessions.length !== 1 ? 'S' : ''}`;
+                header.textContent = `LATEST EVENTS FOR ${slotID}`;
                 container.appendChild(header);
 
-                sessions.reverse().forEach(session => {
-                    const arrived = session.arrived_ts ? tsToStr(session.arrived_ts) : "UNKNOWN ARRIVAL";
-                    const left = session.left_ts ? tsToStr(session.left_ts) : "STILL PARKED";
-
+                arr.forEach(h => {
                     const div = document.createElement('div');
                     div.className = 'session';
-                    
-                    let html = `<div><strong>▶ ${arrived}</strong><span class="session-arrow">→</span><span style="color: #9ca3af;">${left}</span></div>`;
-                    
-                    if (session.notes && session.notes.length) {
-                        html += `<div class="session-notes">▸ ${session.notes.join(' | ')}</div>`;
-                    }
-                    
-                    div.innerHTML = html;
+                    div.innerHTML = `<strong>${tsToStr(h.ts)}</strong>: ${h.event || h.status || 'N/A'}`;
                     container.appendChild(div);
                 });
-
-            }).catch(err => {
-                container.innerHTML = "<div class='no-data'>ERROR LOADING HISTORY</div>";
-                console.error(err);
+            }).catch(error => {
+                console.error("History Load Error:", error);
+                container.innerHTML = `<div class='no-data' style="color: #e74c3c;">ERROR LOADING HISTORY</div>`;
             });
         }
 
-        // Refresh Button
-        document.getElementById('refreshBtn').onclick = () => {
-            const statusText = document.getElementById('statusText');
-            statusText.innerText = "● REFRESHING...";
-            
-            db.ref(SLOTS_PATH).once('value').then(snap => {
-                renderSlots(snap);
-                statusText.innerText = "● REFRESHED";
-                setTimeout(() => statusText.innerText = "● CONNECTED", 1200);
-            }).catch(err => {
-                statusText.innerText = "● ERROR";
-                console.error(err);
-            });
-        };
+        // --- VISUALS (Particles) ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const PARTICLE_COUNT = 50;
 
-        // Make function globally accessible
+        function initParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for(let i=0; i<PARTICLE_COUNT; i++) particles.push({
+                x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+                vx: (Math.random()-0.5)*0.8, vy: (Math.random()-0.5)*0.8,
+                size: Math.random()*1.5 + 0.5, opacity: Math.random()*0.4 + 0.1,
+                color: `rgba(0, 255, 136, ${Math.random()*0.3 + 0.1})` // Subtle green glow
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                
+                // Wrap around edges
+                if(p.x < 0) p.x = canvas.width;
+                if(p.x > canvas.width) p.x = 0;
+                if(p.y < 0) p.y = canvas.height;
+                if(p.y > canvas.height) p.y = 0;
+
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        }
+        
+        initParticles();
+        animate();
+        window.addEventListener('resize', initParticles);
+        
+        // --- SCROLL REVEAL & PROGRESS BAR ---
+        const cards = document.querySelectorAll('.card');
+        const scrollProgress = document.getElementById('scrollProgress');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        cards.forEach(card => observer.observe(card));
+
+        function updateScrollProgress() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            scrollProgress.style.width = scrolled + "%";
+        }
+
+        window.addEventListener('scroll', updateScrollProgress);
+        document.getElementById('refreshBtn').addEventListener('click', () => { window.location.reload(); });
+
+        // Globals for onclick attributes
         window.loadHistoryForSlot = loadHistoryForSlot;
+        window.triggerGate = triggerGate;
     </script>
 </body>
 </html>
